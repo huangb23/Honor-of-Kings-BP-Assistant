@@ -111,6 +111,7 @@
       </select>
       <div id="banCombobox"></div>
       <button class="add-btn" id="addBanBtn">添加禁用</button>
+      <button class="add-btn" id="clearBanBtn">🗑 清空禁用</button>
     </div>
     <div class="ban-list" id="banList"></div>
   </div>
@@ -122,7 +123,8 @@
         <option value="dazhong" selected>大众分段</option>
       </select>
     </label>
-    <button class="add-btn" id="clearBtn" style="margin-left:auto;">🗑 清除全部</button>
+    <button class="add-btn" id="clearPickBtn" style="margin-left:auto;">🗑 清空pick</button>
+    <button class="add-btn" id="clearBtn">🗑 全部清空</button>
   </div>
 
   <div class="teams">
@@ -237,7 +239,13 @@ function matchHero(h, kw) {
 
 function pool(role, kw) {
   const ex = takenSet();
-  return HEROES.filter(h => (!role || h.roles.includes(role)) && !ex.has(h.name) && matchHero(h, kw || ''));
+  const kw_ = kw || '';
+  // 仅在无键入时按分路过滤；一旦键入（拼音/汉字/首字母），忽略分路、全英雄池搜索
+  const applyRole = !kw_.trim();
+  return HEROES.filter(h =>
+    (!applyRole || !role || h.roles.includes(role)) &&
+    !ex.has(h.name) &&
+    matchHero(h, kw_));
 }
 
 // ---- 自定义搜索下拉 ----
@@ -363,7 +371,27 @@ function initBanCombobox(){
   });
 }
 
-// ---- 清除全部（11 个输入框：我方5 + 敌方5 + ban）----
+// ---- 清空禁用（仅 ban）----
+$('clearBanBtn').addEventListener('click', () => {
+  BANS.length = 0;
+  $('result').style.display = 'none';
+  renderBans();
+  status('🗑 已清空禁用');
+});
+
+// ---- 清空pick（我方5 + 敌方5）----
+$('clearPickBtn').addEventListener('click', () => {
+  for (let i = 0; i < 5; i++) {
+    MY[i].hero = ''; MY[i].role = ROLES[i];
+    OPP[i].hero = ''; OPP[i].role = ROLES[i];
+  }
+  $('result').style.display = 'none';
+  renderSlots('my');
+  renderSlots('opp');
+  status('🗑 已清空pick');
+});
+
+// ---- 全部清空（ban + pick）----
 $('clearBtn').addEventListener('click', () => {
   for (let i = 0; i < 5; i++) {
     MY[i].hero = ''; MY[i].role = ROLES[i];
@@ -374,7 +402,7 @@ $('clearBtn').addEventListener('click', () => {
   renderSlots('my');
   renderSlots('opp');
   renderBans();
-  status('🗑 已清空');
+  status('🗑 已全部清空');
 });
 
 // ---- 预测 ----

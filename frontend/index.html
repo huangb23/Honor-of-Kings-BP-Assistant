@@ -242,10 +242,15 @@ function pool(role, kw) {
   const kw_ = kw || '';
   // 仅在无键入时按分路过滤；一旦键入（拼音/汉字/首字母），忽略分路、全英雄池搜索
   const applyRole = !kw_.trim();
-  return HEROES.filter(h =>
+  const items = HEROES.filter(h =>
     (!applyRole || !role || h.roles.includes(role)) &&
     !ex.has(h.name) &&
     matchHero(h, kw_));
+  // 拼音/汉字/首字母检索时，名称短的候选项排在前面
+  if (kw_.trim()) {
+    items.sort((a, b) => (a.name.length - b.name.length) || collator.compare(a.name, b.name));
+  }
+  return items;
 }
 
 // ---- 自定义搜索下拉 ----
